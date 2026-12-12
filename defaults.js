@@ -15,8 +15,8 @@ export const FIXED_TICKETS = [
     taxa: '-',
     secao: 'PISTA',
     fileira: 'Não numerado',
-    abertura: '19:30',
-    inicio: '20:30'
+    abertura: '16:00',
+    inicio: '20:00'
   },
   {
     fixedId: 'fixo-2',
@@ -26,8 +26,8 @@ export const FIXED_TICKETS = [
     taxa: '-',
     secao: 'PISTA PREMIUM',
     fileira: 'Não numerado',
-    abertura: '19:30',
-    inicio: '20:30'
+    abertura: '16:00',
+    inicio: '20:00'
   },
   {
     fixedId: 'fixo-3',
@@ -37,8 +37,8 @@ export const FIXED_TICKETS = [
     taxa: '-',
     secao: 'MEZANINO',
     fileira: 'Não numerado',
-    abertura: '19:30',
-    inicio: '20:30'
+    abertura: '16:00',
+    inicio: '20:00'
   },
   {
     fixedId: 'fixo-4',
@@ -48,8 +48,8 @@ export const FIXED_TICKETS = [
     taxa: '-',
     secao: 'CAMAROTE A',
     fileira: 'Não numerado',
-    abertura: '19:30',
-    inicio: '20:30'
+    abertura: '16:00',
+    inicio: '20:00'
   },
   {
     fixedId: 'fixo-5',
@@ -59,8 +59,8 @@ export const FIXED_TICKETS = [
     taxa: '-',
     secao: 'CAMAROTE B',
     fileira: 'Não numerado',
-    abertura: '19:30',
-    inicio: '20:30'
+    abertura: '16:00',
+    inicio: '20:00'
   }
 ];
 
@@ -68,7 +68,7 @@ export const DEFAULT_DATA = {
   evento: {
     nome: 'New Order',
     data: '25/11/2026',
-    horario: '19:30hs',
+    horario: '16:00hs',
     local: 'Espaço Unimed',
     thumb: 'assets/new.png'
   },

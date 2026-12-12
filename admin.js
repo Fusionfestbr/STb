@@ -59,7 +59,7 @@ var camposTemplate = [
   { key: 'taxa', label: 'TAXA', placeholder: 'Ex: INTEIRA - R$380,00' },
   { key: 'secao', label: 'SEÇÃO', placeholder: 'Ex: CADEIRA SUPERIOR' },
   { key: 'fileira', label: 'FILEIRA', placeholder: 'Ex: Não numerado' },
-  { key: 'abertura', label: 'ABERTURA', placeholder: 'Ex: 19:30' },
+  { key: 'abertura', label: 'ABERTURA', placeholder: 'Ex: 16:00' },
   { key: 'inicio', label: 'INÍCIO', placeholder: 'Ex: 20:45' }
 ];
 
