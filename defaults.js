@@ -9,9 +9,20 @@ export const BACKUP_KEY = 'meus-ingressos-data-backup';
 export const FIXED_TICKETS = [
   {
     fixedId: 'fixo-1',
-    setor: 'Pista',
+    setor: 'Arq. Norte',
     acesso: '-',
     titular: 'Camila Souza - 121.714.481-89',
+    taxa: '-',
+    secao: 'ARQ. NORTE',
+    fileira: 'Não numerado',
+    abertura: '16:00',
+    inicio: '20:00'
+  },
+  {
+    fixedId: 'fixo-2',
+    setor: 'Pista',
+    acesso: '-',
+    titular: 'Camila Guedes - 121.714.481-87',
     taxa: '-',
     secao: 'PISTA',
     fileira: 'Não numerado',
@@ -19,45 +30,45 @@ export const FIXED_TICKETS = [
     inicio: '20:00'
   },
   {
-    fixedId: 'fixo-2',
-    setor: 'Pista Premium',
-    acesso: '-',
-    titular: 'Camila Guedes - 121.714.481-87',
-    taxa: '-',
-    secao: 'PISTA PREMIUM',
-    fileira: 'Não numerado',
-    abertura: '16:00',
-    inicio: '20:00'
-  },
-  {
     fixedId: 'fixo-3',
-    setor: 'Mezanino',
+    setor: 'Cad. Leste',
     acesso: '-',
     titular: 'Camila Souza - 121.714.481-87',
     taxa: '-',
-    secao: 'MEZANINO',
+    secao: 'CAD. LESTE',
     fileira: 'Não numerado',
     abertura: '16:00',
     inicio: '20:00'
   },
   {
     fixedId: 'fixo-4',
-    setor: 'Camarote A',
+    setor: 'Cad. Oeste',
     acesso: '-',
     titular: 'Camila Souza - 121.714.481-87',
     taxa: '-',
-    secao: 'CAMAROTE A',
+    secao: 'CAD. OESTE',
     fileira: 'Não numerado',
     abertura: '16:00',
     inicio: '20:00'
   },
   {
     fixedId: 'fixo-5',
-    setor: 'Camarote B',
+    setor: 'Cad. oeste cob.',
     acesso: '-',
     titular: 'Camila Souza - 121.714.481-87',
     taxa: '-',
-    secao: 'CAMAROTE B',
+    secao: 'CAD OESTE COB.',
+    fileira: 'Não numerado',
+    abertura: '16:00',
+    inicio: '20:00'
+  },
+  {
+    fixedId: 'fixo-5',
+    setor: 'Pista Premium',
+    acesso: '-',
+    titular: 'Camila Souza - 121.714.481-87',
+    taxa: '-',
+    secao: 'PISTA PREMIUM',
     fileira: 'Não numerado',
     abertura: '16:00',
     inicio: '20:00'
