@@ -66,11 +66,11 @@ export const FIXED_TICKETS = [
 
 export const DEFAULT_DATA = {
   evento: {
-    nome: 'New Order',
-    data: '25/11/2026',
-    horario: '16:00hs',
-    local: 'Espaço Unimed',
-    thumb: 'assets/new.png'
+    nome: 'Djavan: 50 Anos Só Sucessos',
+    data: '12/12/2026',
+    horario: '20:00hs',
+    local: 'Mercado Livre Arena Pacaembu',
+    thumb: 'assets/djavan.png'
   },
   ingressos: FIXED_TICKETS
 };
