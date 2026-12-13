@@ -356,15 +356,6 @@ async function boot() {
 
   document.body.classList.remove('auth-pending');
 
-  var sessionUserLine = document.getElementById('sessionUserLine');
-  if (sessionUserLine) {
-    var displayName = sessionDisplayName(session);
-    if (displayName) {
-      sessionUserLine.textContent = 'Logado como ' + displayName;
-      sessionUserLine.hidden = false;
-    }
-  }
-
   createSessionWatcher(session, {
     onExpire: function () {
       window.location.replace('login.html?reason=expired');
