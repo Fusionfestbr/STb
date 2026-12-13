@@ -1,36 +1,4 @@
-const CACHE_NAME = 'meus-ingressos-v13';
-
-// Escuta eventos de Push
-self.addEventListener('push', (event) => {
-  if (!event.data) return;
-
-  try {
-    const data = event.data.json();
-    const options = {
-      body: data.body,
-      icon: data.icon || './assets/icon-192.png',
-      badge: data.badge || './assets/icon-192.png',
-      data: data.data,
-      actions: [{ action: 'open', title: 'Abrir Painel' }]
-    };
-
-    event.waitUntil(
-      self.registration.showNotification(data.title || 'Nova notificação', options)
-    );
-  } catch (err) {
-    console.error('[sw] Erro ao processar push:', err);
-  }
-});
-
-// Manipula o clique na notificação
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  if (event.action === 'open' || !event.action) {
-    event.waitUntil(
-      self.clients.openWindow(event.notification.data.url || './')
-    );
-  }
-});
+const CACHE_NAME = 'meus-ingressos-v14';
 
 // Arquivos estáveis do app. Arquivos que não existirem são ignorados
 // individualmente (um 404 não derruba mais a instalação inteira).

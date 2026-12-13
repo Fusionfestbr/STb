@@ -175,80 +175,10 @@ function render(data) {
   container.appendChild(renderBlocked(data.blocked || [], handlers));
 }
 
-const VAPID_PUBLIC_KEY = 'BMblOgTanSeZtVWN_sp98870LHK7b4NGOagbpL6QboVsrfWsNgs9BBiciQZjQo9OIneupVsOyt2RuKOcV5gIIGQ';
-
-function urlBase64ToUint8Array(base64String) {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
-
-async function updatePushStatus(btn) {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-    btn.hidden = true;
-    return;
-  }
-
-  const registration = await navigator.serviceWorker.ready;
-  const subscription = await registration.pushManager.getSubscription();
-  
-  if (subscription) {
-    btn.textContent = '🔕 Desativar Alertas';
-    btn.classList.add('active');
-  } else {
-    btn.textContent = '🔔 Ativar Alertas';
-    btn.classList.remove('active');
-  }
-}
-
-async function togglePush() {
-  const btn = document.getElementById('btnPushToggle');
-  const registration = await navigator.serviceWorker.ready;
-  const subscription = await registration.pushManager.getSubscription();
-
-  if (subscription) {
-    await subscription.unsubscribe();
-    // Poderia avisar o servidor, mas como é uma chave global única no Redis por enquanto,
-    // apenas removemos do navegador. No próximo login, o servidor não conseguirá enviar e limpará.
-    window.alert('Notificações desativadas para este navegador.');
-  } else {
-    try {
-      const status = await Notification.requestPermission();
-      if (status !== 'granted') {
-        window.alert('Você precisa permitir as notificações no navegador.');
-        return;
-      }
-
-      const newSub = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-      });
-
-      await api('/api/admin/subscribe', { method: 'POST', body: newSub });
-      window.alert('Notificações ativadas! Você será avisado quando alguém logar.');
-    } catch (err) {
-      console.error('Push error:', err);
-      window.alert('Não foi possível ativar as notificações.');
-    }
-  }
-  updatePushStatus(btn);
-}
-
 export function initDevices() {
   if (!container) return;
   load();
 
   const refresh = document.getElementById('btnRefreshDevices');
   if (refresh) refresh.addEventListener('click', load);
-
-  const pushToggle = document.getElementById('btnPushToggle');
-  if (pushToggle) {
-    pushToggle.addEventListener('click', togglePush);
-    updatePushStatus(pushToggle);
-  }
 }
