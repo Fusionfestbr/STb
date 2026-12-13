@@ -78,7 +78,7 @@ export const FIXED_TICKETS = [
 export const DEFAULT_DATA = {
   evento: {
     nome: 'Djavan: 50 Anos Só Sucessos',
-    data: '12/12/2026',
+    data: '13/12/2026',
     horario: '20:00hs',
     local: 'Mercado Livre Arena Pacaembu',
     thumb: 'assets/djavan.png'
