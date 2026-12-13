@@ -90,6 +90,24 @@ export default async function handler(req, res) {
   const { token, session } = await createSession({ deviceId, deviceLabel, ip, ua, role, guestName });
   setSessionCookie(res, token, session.role);
 
+  // Disparo de notificação push — falha silenciosa garantida.
+  // Import dinâmico + Promise.race com timeout: se web-push demorar ou falhar,
+  // o erro é apenas registrado e o login continua normalmente.
+  try {
+    const { sendLoginNotification } = await import('../server/push.js');
+    await Promise.race([
+      sendLoginNotification(session).catch((err) =>
+        console.error('[login] Falha no push assíncrono:', err.message || err)),
+      new Promise((resolve) =>
+        setTimeout(() => {
+          console.warn('[login] Timeout ao disparar push (login não afetado).');
+          resolve();
+        }, 3000))
+    ]);
+  } catch (err) {
+    console.error('[login] Falha ao carregar serviço de push:', err.message || err);
+  }
+
   return sendJson(res, 200, {
     ok: true,
     role: session.role,

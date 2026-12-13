@@ -1,7 +1,5 @@
-const CACHE_NAME = 'meus-ingressos-v14';
+const CACHE_NAME = 'meus-ingressos-v15';
 
-// Arquivos estáveis do app. Arquivos que não existirem são ignorados
-// individualmente (um 404 não derruba mais a instalação inteira).
 const ASSETS = [
   './',
   './index.html',
@@ -13,11 +11,8 @@ const ASSETS = [
   './admin.css',
   './login.css',
   './main.css',
-  './ingresso.css',
-  './main.js',
   './ingresso.js',
   './admin.js',
-  './login.js',
   './auth.js',
   './admin-devices.js',
   './defaults.js',
@@ -45,7 +40,7 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.allSettled(ASSETS.map((url) => cache.add(url))))
+      .then(cache => Promise.allSettled(ASSETS.map(url => cache.add(url))))
       .then(() => self.skipWaiting())
   );
 });
@@ -53,9 +48,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      ))
+      .then(keys => Promise.allSettled(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -79,41 +72,55 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Autenticação nunca passa pelo cache (evita sessão "congelada").
   if (isApi(url)) return;
-
   if (url.origin !== self.location.origin) return;
 
-  // Navegação: rede primeiro, cache como reserva.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then((response) => {
+        .then(response => {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => { });
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy)).catch(() => {});
           return response;
         })
-        .catch(() => caches.match(request)
-          .then((cached) => cached || caches.match('./index.html'))
-          .then((cached) => cached || offlineFallback()))
+        .catch(() => caches.match(request) || caches.match('./index.html'))
+        .then(cached => cached || offlineFallback())
     );
     return;
   }
 
-  // Estáticos: cache primeiro, atualizando em segundo plano.
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-
-      return fetch(request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => { });
-          }
-          return response;
-        })
-        .catch(() => cached || offlineFallback());
-    })
+    caches.match(request)
+      .then(cached => cached || fetch(request).catch(() => offlineFallback()))
   );
+});
+
+self.addEventListener('push', (event) => {
+  if (!event.data) return;
+
+  try {
+    const data = event.data.json();
+    const options = {
+      body: data.body,
+      icon: data.icon || './assets/icon-192.png',
+      badge: data.badge || './assets/icon-192.png',
+      data: data.data,
+      actions: [{ action: 'open', title: 'Abrir Painel' }]
+    };
+
+    event.waitUntil(
+      self.registration.showNotification(data.title || 'Nova notificação', options)
+    );
+  } catch (error) {
+    console.error('[sw] Falha ao processar push:', error.message || error);
+  }
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  if (event.action === 'open' || !event.action) {
+    event.waitUntil(
+      self.clients.openWindow(event.notification.data.url || './')
+    );
+  }
 });

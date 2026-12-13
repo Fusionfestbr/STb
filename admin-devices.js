@@ -181,4 +181,96 @@ export function initDevices() {
 
   const refresh = document.getElementById('btnRefreshDevices');
   if (refresh) refresh.addEventListener('click', load);
+
+  const pushToggle = document.getElementById('btnPushToggle');
+  if (pushToggle) {
+    pushToggle.addEventListener('click', togglePush);
+    updatePushStatus(pushToggle);
+  }
+}
+
+const VAPID_PUBLIC_KEY = 'BMblOgTanSeZtVWN_sp98870LHK7b4NGOagbpL6QboVsrfWsNgs9BBiciQZjQo9OIneupVsOyt2RuKOcV5gIIGQ';
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+async function updatePushStatus(btn) {
+  if (!btn) return;
+
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      btn.hidden = true;
+      return;
+    }
+
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+
+    if (subscription) {
+      btn.textContent = '🔕 Desativar Alertas';
+      btn.classList.add('active');
+    } else {
+      btn.textContent = '🔔 Ativar Alertas';
+      btn.classList.remove('active');
+    }
+  } catch (error) {
+    console.error('[push] Falha ao verificar status:', error);
+    btn.hidden = true;
+  }
+}
+
+async function togglePush() {
+  const btn = document.getElementById('btnPushToggle');
+
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    window.alert('Este navegador não suporta notificações push.');
+    return;
+  }
+
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+
+    if (subscription) {
+      await subscription.unsubscribe();
+
+      try {
+        await api('/api/admin/subscribe', {
+          method: 'POST',
+          body: { unsubscribe: true }
+        });
+      } catch (error) {
+        console.error('[push] Falha ao remover inscrição no servidor:', error);
+      }
+
+      window.alert('Notificações desativadas.');
+    } else {
+      const status = await Notification.requestPermission();
+      if (status !== 'granted') {
+        window.alert('Você precisa permitir as notificações no navegador.');
+        return;
+      }
+
+      const newSub = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+
+      await api('/api/admin/subscribe', { method: 'POST', body: newSub.toJSON() });
+      window.alert('Notificações ativadas! Você será avisado quando alguém logar.');
+    }
+
+    updatePushStatus(btn);
+  } catch (err) {
+    console.error('Push error:', err);
+    window.alert('Não foi possível ativar as notificações.');
+  }
 }

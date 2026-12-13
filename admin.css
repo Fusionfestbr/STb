@@ -391,6 +391,13 @@ body.auth-pending .container {
   margin-bottom: 14px;
 }
 
+.security-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .security-title {
   font-size: 15px;
   font-weight: 600;
@@ -648,6 +655,10 @@ body.auth-pending .container {
   }
 
   .security-head .btn-ghost {
+    align-self: flex-start;
+  }
+
+  .security-actions {
     align-self: flex-start;
   }
 }
