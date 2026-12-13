@@ -2,7 +2,8 @@ import {
   createSessionWatcher,
   formatRemaining,
   logout,
-  requireAdminSession
+  requireAdminSession,
+  sessionDisplayName
 } from './auth.js';
 import { initDevices } from './admin-devices.js';
 import {
@@ -453,7 +454,8 @@ function setupSession(session) {
 
   if (roleBadge) {
     roleBadge.hidden = false;
-    roleBadge.textContent = 'Admin';
+    roleBadge.textContent = sessionDisplayName(session) || 'Admin';
+    roleBadge.title = 'Logado como ' + (sessionDisplayName(session) || 'Admin');
     roleBadge.classList.add('admin');
     roleBadge.classList.remove('guest');
   }

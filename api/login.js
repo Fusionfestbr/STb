@@ -57,18 +57,24 @@ export default async function handler(req, res) {
   }
 
   let role = null;
+  let guestName = null;
   if (verifyPassword(password, adminHash)) {
     role = 'admin';
   } else {
-    const guestHashes = [
-      process.env.GUEST_PASSWORD_HASH,
-      process.env.GUEST_PASSWORD_HASH_2,
-      process.env.GUEST_PASSWORD_HASH_3,
-      process.env.GUEST_PASSWORD_HASH_4
-    ].filter(Boolean);
+    const guestProfiles = [
+      { hash: process.env.GUEST_PASSWORD_HASH, name: 'Bahia' },
+      { hash: process.env.GUEST_PASSWORD_HASH_2, name: 'Deleon' },
+      { hash: process.env.GUEST_PASSWORD_HASH_3, name: 'Junior' },
+      { hash: process.env.GUEST_PASSWORD_HASH_4, name: 'Eduardo' }
+    ];
 
-    if (guestHashes.some(hash => verifyPassword(password, hash))) {
+    const matchedGuest = guestProfiles.find(
+      (profile) => profile.hash && verifyPassword(password, profile.hash)
+    );
+
+    if (matchedGuest) {
       role = 'guest';
+      guestName = matchedGuest.name;
     } else {
       const genericHash = process.env.GENERIC_PASSWORD_HASH;
       if (genericHash && verifyPassword(password, genericHash)) {
@@ -81,12 +87,13 @@ export default async function handler(req, res) {
     return sendJson(res, 401, { error: 'invalid_credentials' });
   }
 
-  const { token, session } = await createSession({ deviceId, deviceLabel, ip, ua, role });
+  const { token, session } = await createSession({ deviceId, deviceLabel, ip, ua, role, guestName });
   setSessionCookie(res, token, session.role);
 
   return sendJson(res, 200, {
     ok: true,
     role: session.role,
+    guestName: session.guestName || null,
     device: {
       deviceId: session.deviceId,
       deviceLabel: session.deviceLabel

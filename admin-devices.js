@@ -1,4 +1,4 @@
-import { api } from './auth.js';
+import { api, sessionDisplayName } from './auth.js';
 
 const container = document.getElementById('devicesPanel');
 
@@ -48,8 +48,9 @@ function renderActive(active, handlers) {
     if (session.isCurrent) title.appendChild(el('span', 'device-badge', 'Este dispositivo'));
 
     var role = session.role === 'guest' || session.role === 'generic' ? session.role : 'admin';
-    var roleLabel = { admin: 'Admin', guest: 'Convidado', generic: 'Genérica' }[role];
-    title.appendChild(el('span', 'device-badge ' + role, roleLabel));
+    var displayName = sessionDisplayName(session);
+    var roleLabel = session.guestName || { admin: 'Admin', guest: 'Convidado', generic: 'Genérica' }[role];
+    title.appendChild(el('span', 'device-badge ' + role, displayName || roleLabel));
     info.appendChild(title);
     info.appendChild(el('span', 'device-meta', `IP ${session.ip || '—'} · último acesso ${formatDate(session.lastSeenAt)}`));
     info.appendChild(el('span', 'device-meta', `Sessão criada ${formatDate(session.createdAt)} · expira ${formatDate(session.expiresAt)}`));
@@ -118,7 +119,8 @@ function render(data) {
 
   const handlers = {
     async revoke(session, card) {
-      const ok = window.confirm(`Revogar a sessão de "${session.deviceLabel}"?`);
+      const who = sessionDisplayName(session);
+      const ok = window.confirm(`Revogar a sessão de "${who ? who + ' · ' : ''}${session.deviceLabel}"?`);
       if (!ok) return;
 
       try {
@@ -134,7 +136,8 @@ function render(data) {
     },
 
     async block(session, card) {
-      const ok = window.confirm(`Bloquear "${session.deviceLabel}"? Todas as sessões serão encerradas e o dispositivo não poderá entrar novamente até ser desbloqueado.`);
+      const who = sessionDisplayName(session);
+      const ok = window.confirm(`Bloquear "${who ? who + ' · ' : ''}${session.deviceLabel}"? Todas as sessões serão encerradas e o dispositivo não poderá entrar novamente até ser desbloqueado.`);
       if (!ok) return;
 
       try {

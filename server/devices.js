@@ -9,6 +9,7 @@ function sanitize(session) {
     deviceId: session.deviceId,
     deviceLabel: session.deviceLabel,
     role: session.role === 'guest' || session.role === 'generic' ? session.role : 'admin',
+    guestName: session.role === 'guest' && typeof session.guestName === 'string' && session.guestName.trim() ? session.guestName.trim().slice(0, 80) : null,
     ip: session.ip,
     ua: session.ua,
     createdAt: session.createdAt,

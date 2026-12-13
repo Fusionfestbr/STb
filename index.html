@@ -31,7 +31,10 @@
 
     <!-- HEADER -->
     <header class="header">
-      <h1>Meus ingressos</h1>
+      <div class="header-title">
+        <h1>Meus ingressos</h1>
+        <span class="session-user" id="sessionUser" hidden></span>
+      </div>
 
       <div class="icons">
         <div class="icon">
@@ -81,7 +84,7 @@
   </div>
 
   <script type="module">
-    import { createSessionWatcher, requireSession, logout } from './auth.js';
+    import { createSessionWatcher, requireSession, logout, sessionDisplayName } from './auth.js';
     import { loadData } from './data.js';
 
     const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -95,6 +98,7 @@
     const tabPast = document.getElementById('tabPast');
     const adminLink = document.getElementById('adminLink');
     const btnLogout = document.getElementById('btnLogout');
+    const sessionUser = document.getElementById('sessionUser');
 
     // Se o navegador restaurar a página do cache (botão voltar), valida de novo.
     window.addEventListener('pageshow', (event) => {
@@ -203,6 +207,14 @@
         onExpire: () => window.location.replace('login.html?reason=expired')
       });
 
+      if (sessionUser) {
+        const displayName = sessionDisplayName(session);
+        if (displayName) {
+          sessionUser.textContent = displayName;
+          sessionUser.title = `Logado como ${displayName}`;
+          sessionUser.hidden = false;
+        }
+      }
       if (adminLink && session.role !== 'admin') adminLink.hidden = true;
       if (btnLogout) btnLogout.addEventListener('click', () => logout());
 

@@ -53,6 +53,11 @@ body.auth-pending .page {
   opacity: 0.8;
 }
 
+.session-user-line {
+  color: #82e9d2;
+  font-weight: 600;
+}
+
 .event-header span {
   font-size: 12px;
   opacity: 0.7;

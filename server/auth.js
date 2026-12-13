@@ -63,6 +63,14 @@ export function normalizeRole(role) {
   return role === 'guest' || role === 'generic' ? role : 'admin';
 }
 
+// Nome exibido do convidado (ex.: "Eduardo"). Apenas convidados nomeados
+// guardam um valor; admin/genérica usam null e o cliente faz o fallback.
+export function normalizeGuestName(name) {
+  if (typeof name !== 'string') return null;
+  const clean = name.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 80);
+  return clean || null;
+}
+
 // A senha genérica tem sessão curta e sem renovação.
 export function sessionMaxMs(role) {
   return normalizeRole(role) === 'generic' ? GENERIC_SESSION_MS : SESSION_MAX_MS;
@@ -72,7 +80,7 @@ function sessionKey(token) {
   return SESSION_PREFIX + sha256(token);
 }
 
-export async function createSession({ deviceId, deviceLabel, ip, ua, role = 'admin' }) {
+export async function createSession({ deviceId, deviceLabel, ip, ua, role = 'admin', guestName = null }) {
   const token = b64(crypto.randomBytes(32));
   const key = sessionKey(token);
   const now = Date.now();
@@ -86,6 +94,7 @@ export async function createSession({ deviceId, deviceLabel, ip, ua, role = 'adm
     deviceId,
     deviceLabel,
     role: normalizedRole,
+    guestName: normalizedRole === 'guest' ? normalizeGuestName(guestName) : null,
     ip,
     ua: String(ua || '').slice(0, 400),
     createdAt: now,
@@ -140,6 +149,7 @@ export async function getSession(req) {
 
   // Sessões antigas ou com papel desconhecido são tratadas como admin.
   session.role = normalizeRole(session.role);
+  session.guestName = session.role === 'guest' ? normalizeGuestName(session.guestName) : null;
 
   const now = Date.now();
   if (now >= session.expiresAt || now >= session.absoluteExpiresAt) {

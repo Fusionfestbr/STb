@@ -1,4 +1,4 @@
-import { createSessionWatcher, requireSession } from './auth.js';
+import { createSessionWatcher, requireSession, sessionDisplayName } from './auth.js';
 import { loadData } from './data.js';
 
 // Se o navegador restaurar a página do cache (botão voltar), valida de novo.
@@ -355,6 +355,15 @@ async function boot() {
   }
 
   document.body.classList.remove('auth-pending');
+
+  var sessionUserLine = document.getElementById('sessionUserLine');
+  if (sessionUserLine) {
+    var displayName = sessionDisplayName(session);
+    if (displayName) {
+      sessionUserLine.textContent = 'Logado como ' + displayName;
+      sessionUserLine.hidden = false;
+    }
+  }
 
   createSessionWatcher(session, {
     onExpire: function () {

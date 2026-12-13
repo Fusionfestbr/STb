@@ -176,6 +176,19 @@ export async function logout() {
   window.location.replace(LOGIN_PAGE);
 }
 
+// Nome amigável de quem está logado neste aparelho.
+// Convidados nomeados (Bahia, Deleon, Junior, Eduardo) vêm do servidor;
+// o resto usa um rótulo pelo papel (inclusive sessões antigas).
+export function sessionDisplayName(session) {
+  if (!session) return '';
+  if (session.role === 'guest' && typeof session.guestName === 'string' && session.guestName.trim()) {
+    return session.guestName.trim();
+  }
+  if (session.role === 'admin') return 'Admin';
+  if (session.role === 'generic') return 'Complemento';
+  return 'Convidado';
+}
+
 export function formatRemaining(ms) {
   if (ms <= 0) return '0min';
   const totalMinutes = Math.ceil(ms / 60000);
