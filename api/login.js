@@ -60,8 +60,14 @@ export default async function handler(req, res) {
   if (verifyPassword(password, adminHash)) {
     role = 'admin';
   } else {
-    const guestHash = process.env.GUEST_PASSWORD_HASH;
-    if (guestHash && verifyPassword(password, guestHash)) {
+    const guestHashes = [
+      process.env.GUEST_PASSWORD_HASH,
+      process.env.GUEST_PASSWORD_HASH_2,
+      process.env.GUEST_PASSWORD_HASH_3,
+      process.env.GUEST_PASSWORD_HASH_4
+    ].filter(Boolean);
+
+    if (guestHashes.some(hash => verifyPassword(password, hash))) {
       role = 'guest';
     } else {
       const genericHash = process.env.GENERIC_PASSWORD_HASH;
