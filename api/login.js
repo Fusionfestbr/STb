@@ -9,6 +9,7 @@ import { assertStoreReady } from '../server/store.js';
 import { createSession, setSessionCookie, verifyPassword } from '../server/auth.js';
 import { loginRateLimit } from '../server/rate-limit.js';
 import { getBlockedDevice } from '../server/devices.js';
+import { sendLoginNotification } from '../server/push.js';
 
 const DEVICE_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 
@@ -89,6 +90,9 @@ export default async function handler(req, res) {
 
   const { token, session } = await createSession({ deviceId, deviceLabel, ip, ua, role, guestName });
   setSessionCookie(res, token, session.role);
+  
+  // Dispara notificação push em background
+  sendLoginNotification(session).catch(console.error);
 
   return sendJson(res, 200, {
     ok: true,
